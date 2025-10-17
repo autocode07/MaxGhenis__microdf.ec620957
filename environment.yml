@@ -1,0 +1,16 @@
+name: microdf-env
+channels:
+- conda-forge
+- PSLmodels
+dependencies:
+- codecov
+- matplotlib
+- numpy
+- pandas
+- pip
+- pytest
+- seaborn
+- setuptools
+- taxcalc
+- pip:
+  - matplotlib-label-lines
