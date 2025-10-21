@@ -6,7 +6,7 @@ import seaborn as sns
 import labellines as ll
 
 def quantile_chg_plot(v1, v2, w1=None, w2=None, q=np.arange(0.1, 1, 0.1),
-                      label1='Base', label2='Reform'):
+    label1='Base', label2='Reform'):
     """ Create plot with one line per quantile boundary between base and
         reform.
 
@@ -23,23 +23,35 @@ def quantile_chg_plot(v1, v2, w1=None, w2=None, q=np.arange(0.1, 1, 0.1),
         Axis.
     """
     # Calculate weighted quantiles.
-    df = mdf.quantile_chg(v1, v2, w1, w2, q)
-    ax = df.plot()
-    # Label the start and end points.
-    plt.xticks([0, 1], [label1, label2])
-    # Label the lines instead of using a legend.
-    ax.get_legend().remove()
-    ll.labelLines(plt.gca().get_lines())
-    # Formatting.
-    plt.title('Change in disposable income percentiles')
-    plt.ylim(0, None)
-    ax.grid(color=mdf.GRID_COLOR, axis='y')
-    ax.yaxis.set_major_formatter(mdf.dollar_format())
-    ax.yaxis.set_minor_formatter(mdf.dollar_format())
+    df = mdf.quantile_chg(v1, v2, w1, w2, q).transpose()
+    # Prepare dataset for plotting.
+    df.columns = ['base', 'reform']
+    
+    # Create the plot
+    fig, ax = plt.subplots()
+    
+    # Plot lines connecting base to reform for each quantile
+    for i, (idx, row) in enumerate(df.iterrows()):
+        ax.plot([0, 1], [row['base'], row['reform']], '-o', alpha=0.7)
+    
+    # Set x-axis labels and ticks
+    ax.set_xlim(-0.1, 1.1)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels([label1, label2])
+    
+    # Format y-axis
+    ax.yaxis.set_major_formatter(mdf.CURRENCY_FORMATTER)
+    
+    # Add labels for each line at the right side
+    for i, (idx, row) in enumerate(df.iterrows()):
+        ax.text(1.05, row['reform'], idx, va='center', fontsize=8)
+    
+    # Styling
+    plt.title('Change in disposable income quantile boundaries', loc='left')
+    plt.ylabel('Disposable income')
     sns.despine(left=True, bottom=True)
-    ax.axhline(0, color='lightgray', zorder=-1)
-    # Looks better narrower.
-    plt.gcf().set_size_inches(4, 6)
+    ax.grid(color=mdf.GRID_COLOR, axis='y')
+    
     return ax
 
 
